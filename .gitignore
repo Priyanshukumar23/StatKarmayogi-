@@ -1,9 +1,36 @@
-venv/
+# Environments & Secrets (API keys, Django secrets, credentials)
 .env
+.env.*
+!.env.example
+*.key
+*.pem
+*secret*
+credentials*.json
+venv/
+.venv/
+env/
+
+# Database
+db.sqlite3
+db.sqlite3-journal
+*.sqlite3
+
+# Uploaded user media & local artifacts
+media/
+
+# Python cache & tests
 __pycache__/
 *.py[cod]
-db.sqlite3
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS & Editors
 .DS_Store
+Thumbs.db
 .idea/
 .vscode/
+
+# Tailwind binary (platform-specific executable)
 static/tailwindcss.exe

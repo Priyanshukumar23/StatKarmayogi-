@@ -34,7 +34,7 @@ class QuestionForm(forms.ModelForm):
 class PDFQuestionGenerationForm(forms.Form):
     pdf_file = forms.FileField(
         widget=forms.FileInput(attrs={
-            'class': 'block w-full text-sm text-slate-600 border border-slate-300 rounded-xl cursor-pointer bg-slate-50 focus:outline-none file:mr-4 file:py-3 file:px-4 file:border-0 file:bg-teal-700 file:text-white file:font-semibold hover:file:bg-teal-800'
+            'class': 'block w-full text-sm text-slate-600 dark:text-zinc-300 border border-slate-300 dark:border-white/15 rounded-xl cursor-pointer bg-slate-50 dark:bg-white/5 focus:outline-none file:mr-4 file:py-3 file:px-4 file:border-0 file:bg-teal-700 dark:file:bg-[#ef233c] file:text-white file:font-semibold hover:file:bg-teal-800 dark:hover:file:bg-red-700'
         })
     )
 
@@ -47,7 +47,7 @@ class PDFQuestionGenerationForm(forms.Form):
         ],
         initial=10,
         widget=forms.Select(attrs={
-            'class': 'w-full border border-slate-300 rounded-xl px-4 py-3 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500'
+            'class': 'w-full border border-slate-300 dark:border-white/15 rounded-xl px-4 py-3 bg-white dark:bg-white/5 text-slate-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500 dark:focus:ring-[#ef233c]/40 dark:focus:border-[#ef233c]'
         })
     )
 

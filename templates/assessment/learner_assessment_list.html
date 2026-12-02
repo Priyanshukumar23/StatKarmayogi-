@@ -1,66 +1,113 @@
-
 {% extends 'base.html' %}
 
 {% block title %}Available Assessments{% endblock %}
 
 {% block content %}
-<div class="p-6 md:p-8 max-w-7xl mx-auto">
+<div class="p-6 md:p-8 max-w-7xl mx-auto animate-fade-up">
 
-    <div class="mb-8">
-        <p class="text-sm font-semibold text-teal-600 mb-2">
-            LEARNING & ASSESSMENT
+    <div class="mb-6">
+        <p class="text-sm font-semibold text-teal-600 dark:text-[#ef233c] dark:tracking-widest mb-2">
+            LEARNING &amp; ASSESSMENT
         </p>
 
-        <h1 class="text-2xl md:text-3xl font-bold text-slate-900">
+        <h1 class="text-2xl md:text-3xl font-bold text-slate-900 dark:text-white">
             Available Assessments
         </h1>
 
-        <p class="text-slate-500 mt-2">
-            Test your knowledge and evaluate your understanding.
+        <p class="text-slate-500 dark:text-zinc-400 mt-2">
+            Assessments unlocked for courses where you marked self-paced learning done. Score at least <strong class="text-slate-800 dark:text-white">{{ passing_percentage }}%</strong> to complete the course.
         </p>
     </div>
 
     {% if messages %}
         {% for message in messages %}
-            <div class="mb-5 p-4 rounded-xl bg-red-50 text-red-700 border border-red-200 text-sm">
+            <div class="mb-5 p-4 rounded-xl bg-red-50 text-red-700 border border-red-200 text-sm dark:bg-[#ef233c]/10 dark:text-red-200 dark:border-[#ef233c]/30">
                 {{ message }}
             </div>
         {% endfor %}
     {% endif %}
 
+    {% if pending_learning_enrollments %}
+        <div class="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-200 dark:bg-amber-500/10 dark:border-amber-500/30 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="text-sm text-amber-900 dark:text-amber-200">
+                <span class="font-semibold">Self-paced learning pending:</span>
+                {% for e in pending_learning_enrollments %}
+                    <span class="font-medium">{{ e.subject.name }}</span>{% if not forloop.last %}, {% endif %}
+                {% endfor %}
+                — mark self-paced learning done in Explore Subjects to unlock their assessments.
+            </div>
+            <a href="{% url 'learner_subject_list' %}" class="shrink-0 text-xs font-semibold px-3 py-2 rounded-lg bg-amber-600 text-white hover:bg-amber-700 transition">
+                Go to Explore Subjects
+            </a>
+        </div>
+    {% endif %}
+
+    {% if eligible_enrollments %}
+        <!-- Filter by Course -->
+        <div class="mb-6 flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mr-2">
+                Filter by Course:
+            </span>
+
+            <a href="{% url 'learner_assessment_list' %}"
+               class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition {% if not selected_subject_id %}bg-teal-700 text-white border-teal-700 dark:bg-[#ef233c] dark:border-[#ef233c]{% else %}bg-white text-slate-600 border-slate-200 hover:bg-slate-50 dark:bg-white/5 dark:text-zinc-300 dark:border-white/10 dark:hover:border-white/25{% endif %}">
+                All Unlocked Courses
+            </a>
+
+            {% for e in eligible_enrollments %}
+                <a href="{% url 'learner_assessment_list' %}?subject={{ e.subject.id }}"
+                   class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition {% if selected_subject_id == e.subject.id %}bg-teal-700 text-white border-teal-700 dark:bg-[#ef233c] dark:border-[#ef233c]{% else %}bg-white text-slate-600 border-slate-200 hover:bg-slate-50 dark:bg-white/5 dark:text-zinc-300 dark:border-white/10 dark:hover:border-white/25{% endif %}">
+                    {{ e.subject.name }}
+                </a>
+            {% endfor %}
+        </div>
+    {% endif %}
+
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
 
-        {% for assessment in assessments %}
+        {% for item in assessment_items %}
+            {% with assessment=item.assessment %}
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition flex flex-col dark:bg-zinc-900/50 dark:backdrop-blur-md dark:border-white/10 dark:hover:border-white/20 noir-card">
 
-            <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition flex flex-col">
-
-                <div class="flex items-center justify-between mb-5">
-                    <span class="text-xs font-semibold uppercase tracking-wide text-teal-700 bg-teal-50 px-3 py-1.5 rounded-full">
-                        Assessment
+                <div class="flex items-center justify-between mb-5 gap-2">
+                    <span class="text-xs font-semibold uppercase tracking-wide text-teal-700 bg-teal-50 px-3 py-1.5 rounded-full dark:bg-[#ef233c]/15 dark:text-[#ef233c] dark:border dark:border-[#ef233c]/30">
+                        {{ assessment.subject.name }}
                     </span>
 
-                    <span class="text-sm text-slate-500">
-                        {{ assessment.total_questions }}
-                    </span>
+                    {% if item.passed %}
+                        <span class="text-xs font-semibold text-green-700 bg-green-50 px-2.5 py-1 rounded-full dark:bg-emerald-500/15 dark:text-emerald-400 dark:border dark:border-emerald-500/30">
+                            ✓ Passed ({{ item.best_score }}%)
+                        </span>
+                    {% else %}
+                        <span class="text-xs text-slate-500 dark:text-zinc-400 font-mono">
+                            Pass ≥ {{ passing_percentage }}%
+                        </span>
+                    {% endif %}
                 </div>
 
-                <h2 class="text-lg font-bold text-slate-900">
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white">
                     {{ assessment.title }}
                 </h2>
 
-                <p class="text-sm text-slate-500 mt-3">
+                <p class="text-sm text-slate-500 dark:text-zinc-400 mt-3">
                     Subject: {{ assessment.subject.name }}
                 </p>
 
                 {% if assessment.topic %}
-                    <p class="text-sm text-slate-500 mt-1">
+                    <p class="text-sm text-slate-500 dark:text-zinc-400 mt-1">
                         Topic: {{ assessment.topic.name }}
                     </p>
                 {% endif %}
 
-                <p class="text-sm text-slate-500 mt-1">
+                <p class="text-sm text-slate-500 dark:text-zinc-400 mt-1">
                     Questions: {{ assessment.total_questions }}
                 </p>
+
+                {% if item.best_score is not None and not item.passed %}
+                    <p class="text-xs text-amber-600 dark:text-amber-400 mt-2 font-medium">
+                        Best attempt: {{ item.best_score }}% ({{ passing_percentage }}% required)
+                    </p>
+                {% endif %}
 
                 <div class="mt-auto pt-6">
                     <form method="POST"
@@ -68,24 +115,36 @@
                         {% csrf_token %}
 
                         <button type="submit"
-        style="background-color: #0f766e; color: white; padding: 12px 20px; border-radius: 10px; width: 100%; font-weight: 600;">
-    Start Assessment →
-</button>
+                                class="w-full bg-teal-700 hover:bg-teal-800 text-white py-3 px-5 rounded-xl font-semibold border-0 cursor-pointer transition shiny-cta">
+                            <span class="relative z-10">
+                                {% if item.best_score is not None %}Retake Assessment →{% else %}Start Assessment →{% endif %}
+                            </span>
+                        </button>
                     </form>
                 </div>
 
             </div>
+            {% endwith %}
 
         {% empty %}
 
-            <div class="col-span-full bg-white border border-slate-200 rounded-2xl p-10 text-center">
-                <h2 class="text-lg font-semibold text-slate-800">
+            <div class="col-span-full bg-white border border-slate-200 rounded-2xl p-10 text-center dark:bg-zinc-900/50 dark:backdrop-blur-md dark:border-white/10">
+                <h2 class="text-lg font-semibold text-slate-800 dark:text-white">
                     No Assessments Available
                 </h2>
 
-                <p class="text-slate-500 mt-2">
-                    There are currently no assessments with approved questions.
+                <p class="text-slate-500 dark:text-zinc-400 mt-2 max-w-xl mx-auto">
+                    {% if not eligible_enrollments %}
+                        Enroll in a course and mark your self-paced learning as done in Explore Subjects to unlock its assessments.
+                    {% else %}
+                        There are currently no approved assessments for the selected course.
+                    {% endif %}
                 </p>
+
+                <a href="{% url 'learner_subject_list' %}"
+                   class="inline-block mt-5 px-5 py-2.5 bg-teal-700 text-white rounded-xl font-semibold hover:bg-teal-800 transition shiny-cta">
+                    <span class="relative z-10">Explore Subjects</span>
+                </a>
             </div>
 
         {% endfor %}

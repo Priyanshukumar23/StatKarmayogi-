@@ -2,10 +2,11 @@
 import os
 import json
 from groq import Groq
+from django.conf import settings
 
 
 def generate_mcqs(text, number_of_questions):
-    api_key = os.environ.get('GROQ_API_KEY')
+    api_key = settings.GROQ_API_KEY
 
     if not api_key:
         raise ValueError('Groq API key is not configured.')
@@ -46,7 +47,7 @@ Learning material:
 
     try:
         response = client.chat.completions.create(
-            model=os.environ.get('GROQ_MODEL', 'openai/gpt-oss-20b'),
+            model=settings.GROQ_MODEL,
             messages=[
                 {
                     'role': 'user',

@@ -1,55 +1,55 @@
 {% extends 'base.html' %} 
 {% block title %}Assessments{% endblock %} 
 {% block content %}
-<div class="p-6 md:p-8">
+<div class="p-6 md:p-8 animate-fade-up">
   <div class="flex justify-between items-center mb-8">
     <div>
-      <h1 class="text-2xl font-bold text-slate-900">Assessments</h1>
-      <p class="text-slate-500 mt-1">Manage created assessments.</p>
+      <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Assessments</h1>
+      <p class="text-slate-500 dark:text-zinc-400 mt-1">Manage created assessments.</p>
     </div>
 
     <a
       href="{% url 'create_assessment' %}"
-      class="bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700"
+      class="bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700 font-semibold transition shiny-cta"
     >
-      Create Assessment
+      <span class="relative z-10">Create Assessment</span>
     </a>
   </div>
 
-  <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+  <div class="bg-white rounded-xl border border-slate-200 overflow-hidden dark:bg-zinc-900/50 dark:backdrop-blur-md dark:border-white/10">
     {% for assessment in assessments %}
-    <div class="p-5 border-b border-slate-100">
-      <h2 class="font-semibold text-slate-800">{{ assessment.title }}</h2>
+    <div class="p-5 border-b border-slate-100 dark:border-white/10 dark:hover:bg-white/[0.02] transition-colors">
+      <h2 class="font-semibold text-slate-800 dark:text-white">{{ assessment.title }}</h2>
 
-      <p class="text-sm text-slate-500 mt-1">
+      <p class="text-sm text-slate-500 dark:text-zinc-400 mt-1">
         Subject: {{ assessment.subject.name }}
       </p>
 
-      <p class="text-sm text-slate-500">
+      <p class="text-sm text-slate-500 dark:text-zinc-400">
         Topic: {{ assessment.topic.name|default:"All Topics" }}
       </p>
 
-      <p class="text-xs text-slate-400 mt-2">
+      <p class="text-xs text-slate-400 dark:text-zinc-500 mt-2">
         Created: {{ assessment.created_at|date:"d M Y, H:i" }}
       </p>
       <div class="flex gap-4 mt-3">
         <a
           href="{% url 'question_list' assessment.id %}"
-          class="text-sm text-teal-600 font-medium hover:text-teal-700"
+          class="text-sm text-teal-600 font-medium hover:text-teal-700 dark:text-[#ef233c] dark:hover:text-red-400"
         >
           View Questions ({{ assessment.total_questions }})
         </a>
 
         <a
           href="{% url 'add_question' assessment.id %}"
-          class="text-sm text-blue-600 font-medium hover:text-blue-700"
+          class="text-sm text-blue-600 font-medium hover:text-blue-700 dark:text-zinc-300 dark:hover:text-white"
         >
           + Add Question
         </a>
       </div>
     </div>
     {% empty %}
-    <div class="p-8 text-center text-slate-500">
+    <div class="p-8 text-center text-slate-500 dark:text-zinc-400">
       No assessments have been created yet.
     </div>
     {% endfor %}

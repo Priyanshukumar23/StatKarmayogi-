@@ -1,21 +1,20 @@
-
 {% extends 'base.html' %}
 
 {% block title %}Attempt Assessment{% endblock %}
 
 {% block content %}
-<div class="p-6 md:p-8 max-w-4xl mx-auto">
+<div class="p-6 md:p-8 max-w-4xl mx-auto animate-fade-up">
 
     <div class="mb-8">
-        <p class="text-sm font-semibold text-teal-600 mb-2">
+        <p class="text-sm font-semibold text-teal-600 dark:text-[#ef233c] dark:tracking-widest mb-2">
             ASSESSMENT IN PROGRESS
         </p>
 
-        <h1 class="text-2xl md:text-3xl font-bold text-slate-900">
+        <h1 class="text-2xl md:text-3xl font-bold text-slate-900 dark:text-white">
             {{ assessment.title }}
         </h1>
 
-        <p class="text-slate-500 mt-2">
+        <p class="text-slate-500 dark:text-zinc-400 mt-2">
             Select one answer for each question and submit when finished.
         </p>
     </div>
@@ -27,45 +26,45 @@
 
             {% for question in questions %}
 
-                <div class="bg-white border border-slate-200 rounded-2xl p-5 md:p-7 shadow-sm">
+                <div class="bg-white border border-slate-200 rounded-2xl p-5 md:p-7 shadow-sm dark:bg-zinc-900/50 dark:backdrop-blur-md dark:border-white/10 noir-card">
 
                     <div class="flex items-start gap-3 mb-5">
-                        <span class="bg-teal-50 text-teal-700 font-bold text-sm px-3 py-2 rounded-lg">
+                        <span class="bg-teal-50 text-teal-700 font-bold text-sm px-3 py-2 rounded-lg dark:bg-[#ef233c]/15 dark:text-[#ef233c] dark:border dark:border-[#ef233c]/30">
                             Q{{ forloop.counter }}
                         </span>
 
-                        <h2 class="font-semibold text-slate-900 leading-relaxed">
+                        <h2 class="font-semibold text-slate-900 dark:text-white leading-relaxed">
                             {{ question.question_text }}
                         </h2>
                     </div>
 
                     <div class="space-y-3">
 
-                        <label class="flex items-start gap-3 border border-slate-200 rounded-xl p-4 cursor-pointer hover:bg-teal-50 hover:border-teal-300 transition">
-                            <input type="radio" name="question_{{ question.id }}" value="A" class="mt-1 accent-teal-700">
-                            <span class="text-sm text-slate-700">
-                                <strong>A.</strong> {{ question.option_a }}
+                        <label class="flex items-start gap-3 border border-slate-200 rounded-xl p-4 cursor-pointer hover:bg-teal-50 hover:border-teal-300 dark:border-white/10 dark:bg-white/[0.02] dark:hover:bg-[#ef233c]/10 dark:hover:border-[#ef233c]/50 transition">
+                            <input type="radio" name="question_{{ question.id }}" value="A" class="mt-1 accent-teal-700 dark:accent-[#ef233c]">
+                            <span class="text-sm text-slate-700 dark:text-zinc-300">
+                                <strong class="dark:text-white">A.</strong> {{ question.option_a }}
                             </span>
                         </label>
 
-                        <label class="flex items-start gap-3 border border-slate-200 rounded-xl p-4 cursor-pointer hover:bg-teal-50 hover:border-teal-300 transition">
-                            <input type="radio" name="question_{{ question.id }}" value="B" class="mt-1 accent-teal-700">
-                            <span class="text-sm text-slate-700">
-                                <strong>B.</strong> {{ question.option_b }}
+                        <label class="flex items-start gap-3 border border-slate-200 rounded-xl p-4 cursor-pointer hover:bg-teal-50 hover:border-teal-300 dark:border-white/10 dark:bg-white/[0.02] dark:hover:bg-[#ef233c]/10 dark:hover:border-[#ef233c]/50 transition">
+                            <input type="radio" name="question_{{ question.id }}" value="B" class="mt-1 accent-teal-700 dark:accent-[#ef233c]">
+                            <span class="text-sm text-slate-700 dark:text-zinc-300">
+                                <strong class="dark:text-white">B.</strong> {{ question.option_b }}
                             </span>
                         </label>
 
-                        <label class="flex items-start gap-3 border border-slate-200 rounded-xl p-4 cursor-pointer hover:bg-teal-50 hover:border-teal-300 transition">
-                            <input type="radio" name="question_{{ question.id }}" value="C" class="mt-1 accent-teal-700">
-                            <span class="text-sm text-slate-700">
-                                <strong>C.</strong> {{ question.option_c }}
+                        <label class="flex items-start gap-3 border border-slate-200 rounded-xl p-4 cursor-pointer hover:bg-teal-50 hover:border-teal-300 dark:border-white/10 dark:bg-white/[0.02] dark:hover:bg-[#ef233c]/10 dark:hover:border-[#ef233c]/50 transition">
+                            <input type="radio" name="question_{{ question.id }}" value="C" class="mt-1 accent-teal-700 dark:accent-[#ef233c]">
+                            <span class="text-sm text-slate-700 dark:text-zinc-300">
+                                <strong class="dark:text-white">C.</strong> {{ question.option_c }}
                             </span>
                         </label>
 
-                        <label class="flex items-start gap-3 border border-slate-200 rounded-xl p-4 cursor-pointer hover:bg-teal-50 hover:border-teal-300 transition">
-                            <input type="radio" name="question_{{ question.id }}" value="D" class="mt-1 accent-teal-700">
-                            <span class="text-sm text-slate-700">
-                                <strong>D.</strong> {{ question.option_d }}
+                        <label class="flex items-start gap-3 border border-slate-200 rounded-xl p-4 cursor-pointer hover:bg-teal-50 hover:border-teal-300 dark:border-white/10 dark:bg-white/[0.02] dark:hover:bg-[#ef233c]/10 dark:hover:border-[#ef233c]/50 transition">
+                            <input type="radio" name="question_{{ question.id }}" value="D" class="mt-1 accent-teal-700 dark:accent-[#ef233c]">
+                            <span class="text-sm text-slate-700 dark:text-zinc-300">
+                                <strong class="dark:text-white">D.</strong> {{ question.option_d }}
                             </span>
                         </label>
 
@@ -77,16 +76,16 @@
 
         </div>
 
-        <div class="mt-8 bg-white border border-slate-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="mt-8 bg-white border border-slate-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 dark:bg-zinc-900/50 dark:backdrop-blur-md dark:border-white/10">
 
-            <p class="text-sm text-slate-500">
+            <p class="text-sm text-slate-500 dark:text-zinc-400">
                 Questions: {{ questions|length }} · Check your answers before submitting.
             </p>
 
             <button type="submit"
                     onclick="return confirm('Are you sure you want to submit this assessment? You cannot change your answers afterwards.');"
-                    style="background-color: #0f766e; color: white; padding: 12px 24px; border-radius: 10px; font-weight: 600; border: none; cursor: pointer; width: 100%;">
-                Submit Assessment
+                    class="w-full sm:w-auto bg-teal-700 hover:bg-teal-800 text-white px-6 py-3 rounded-xl font-semibold border-0 cursor-pointer transition shiny-cta">
+                <span class="relative z-10">Submit Assessment</span>
             </button>
 
         </div>

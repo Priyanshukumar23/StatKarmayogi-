@@ -16,6 +16,9 @@ from .models import (
 )
 from .services import generate_mcqs
 from django.db.models import Count, Q
+from learning.models import CourseEnrollment
+
+PASSING_PERCENTAGE = 75
 
 
 def is_admin(user):
@@ -244,12 +247,59 @@ def reject_question(request, question_id):
 @login_required
 @user_passes_test(is_learner)
 def learner_assessment_list(request):
+    eligible_enrollments = CourseEnrollment.objects.filter(
+        user=request.user,
+        is_learning_done=True
+    ).select_related('subject').order_by('subject__name')
+
+    pending_learning_enrollments = CourseEnrollment.objects.filter(
+        user=request.user,
+        is_learning_done=False
+    ).select_related('subject').order_by('subject__name')
+
+    eligible_subject_ids = [e.subject_id for e in eligible_enrollments]
+
     assessments = Assessment.objects.filter(
-        questions__is_approved=True
-    ).distinct().order_by('-created_at')
+        questions__is_approved=True,
+        subject_id__in=eligible_subject_ids
+    ).select_related('subject', 'topic').distinct().order_by('-created_at')
+
+    selected_subject_id = None
+    subject_param = request.GET.get('subject')
+    if subject_param and subject_param.isdigit():
+        candidate_id = int(subject_param)
+        if candidate_id in eligible_subject_ids:
+            selected_subject_id = candidate_id
+            assessments = assessments.filter(subject_id=selected_subject_id)
+
+    submitted_attempts = AssessmentAttempt.objects.filter(
+        user=request.user,
+        submitted_at__isnull=False,
+        assessment__in=assessments
+    )
+    best_scores = {}
+    for attempt in submitted_attempts:
+        pct = attempt.percentage
+        prev = best_scores.get(attempt.assessment_id)
+        if prev is None or pct > prev:
+            best_scores[attempt.assessment_id] = pct
+
+    assessment_items = [
+        {
+            'assessment': assessment,
+            'best_score': best_scores.get(assessment.id),
+            'passed': (best_scores.get(assessment.id) or 0) >= PASSING_PERCENTAGE,
+        }
+        for assessment in assessments
+    ]
 
     return render(request, 'assessment/learner_assessment_list.html', {
-        'assessments': assessments
+        'assessments': assessments,
+        'assessment_items': assessment_items,
+        'eligible_enrollments': eligible_enrollments,
+        'pending_learning_enrollments': pending_learning_enrollments,
+        'selected_subject_id': selected_subject_id,
+        'passing_percentage': PASSING_PERCENTAGE,
     })
 
 
@@ -258,6 +308,25 @@ def learner_assessment_list(request):
 @require_POST
 def start_assessment(request, assessment_id):
     assessment = get_object_or_404(Assessment, id=assessment_id)
+
+    enrollment = CourseEnrollment.objects.filter(
+        user=request.user,
+        subject=assessment.subject
+    ).first()
+
+    if not enrollment:
+        messages.error(
+            request,
+            f'Please enroll in "{assessment.subject.name}" and mark self-paced learning done first.'
+        )
+        return redirect('learner_subject_list')
+
+    if not enrollment.is_learning_done:
+        messages.error(
+            request,
+            f'Please mark "{assessment.subject.name}" as self-paced learning done before attempting its assessment.'
+        )
+        return redirect('learner_subject_list')
 
     question_count = assessment.questions.filter(
         is_approved=True
@@ -334,6 +403,23 @@ def take_assessment(request, attempt_id):
                 'submitted_at'
             ])
 
+            enrollment = CourseEnrollment.objects.filter(
+                user=request.user,
+                subject=attempt.assessment.subject
+            ).first()
+            if enrollment:
+                pct = attempt.percentage
+                fields_to_update = []
+                if pct > enrollment.best_score:
+                    enrollment.best_score = pct
+                    fields_to_update.append('best_score')
+                if enrollment.is_learning_done and pct >= PASSING_PERCENTAGE and not enrollment.is_completed:
+                    enrollment.is_completed = True
+                    enrollment.completed_at = timezone.now()
+                    fields_to_update.extend(['is_completed', 'completed_at'])
+                if fields_to_update:
+                    enrollment.save(update_fields=fields_to_update)
+
         return redirect('assessment_result', attempt_id=attempt.id)
 
     return render(request, 'assessment/take_assessment.html', {
@@ -356,11 +442,18 @@ def assessment_result(request, attempt_id):
         return redirect('take_assessment', attempt_id=attempt.id)
 
     answers = attempt.answers.select_related('question').all()
+    enrollment = CourseEnrollment.objects.filter(
+        user=request.user,
+        subject=attempt.assessment.subject
+    ).first()
 
     return render(request, 'assessment/assessment_result.html', {
         'attempt': attempt,
         'answers': answers,
-        'incorrect_count': attempt.total_questions - attempt.correct_answers
+        'incorrect_count': attempt.total_questions - attempt.correct_answers,
+        'passed': attempt.percentage >= PASSING_PERCENTAGE,
+        'passing_percentage': PASSING_PERCENTAGE,
+        'enrollment': enrollment,
     })
 
 

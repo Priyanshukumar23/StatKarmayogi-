@@ -1,24 +1,23 @@
-
 {% extends 'base.html' %}
 
 {% block title %}Upload Learning Material{% endblock %}
 
 {% block content %}
-<div class="p-6 md:p-8 max-w-3xl">
-    <h1 class="text-2xl font-bold text-slate-800">
+<div class="p-6 md:p-8 max-w-3xl animate-fade-up">
+    <h1 class="text-2xl font-bold text-slate-800 dark:text-white">
         Upload Learning Material
     </h1>
 
-    <p class="text-sm text-slate-500 mt-2">
+    <p class="text-sm text-slate-500 dark:text-zinc-400 mt-2">
         Upload PDF, DOCX or TXT files for learning and assessment.
     </p>
 
-    <div class="bg-white rounded-xl border border-slate-200 p-6 mt-6">
+    <div class="bg-white rounded-xl border border-slate-200 p-6 mt-6 dark:bg-zinc-900/50 dark:backdrop-blur-md dark:border-white/10 noir-card">
         <form method="POST" enctype="multipart/form-data">
             {% csrf_token %}
 
             <div class="mb-5">
-                <label class="block text-sm font-medium mb-2">
+                <label class="block text-sm font-medium mb-2 dark:text-zinc-300">
                     Material Title
                 </label>
                 {{ form.title }}
@@ -26,7 +25,7 @@
             </div>
 
             <div class="mb-5">
-                <label class="block text-sm font-medium mb-2">
+                <label class="block text-sm font-medium mb-2 dark:text-zinc-300">
                     Select File
                 </label>
                 {{ form.file }}
@@ -35,9 +34,9 @@
 
             <button
                 type="submit"
-                class="px-5 py-3 bg-teal-600 text-white rounded-lg hover:bg-teal-700"
+                class="px-5 py-3 bg-teal-600 text-white rounded-lg hover:bg-teal-700 font-semibold transition shiny-cta cursor-pointer"
             >
-                Upload Material
+                <span class="relative z-10">Upload Material</span>
             </button>
         </form>
     </div>

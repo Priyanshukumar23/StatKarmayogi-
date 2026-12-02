@@ -1,27 +1,26 @@
-
 {% extends 'base.html' %}
 
 {% block title %}Generate AI Questions{% endblock %}
 
 {% block content %}
-<div class="p-6 md:p-8 max-w-4xl mx-auto">
+<div class="p-6 md:p-8 max-w-4xl mx-auto animate-fade-up">
 
     <div class="mb-8">
 
         <a href="{% url 'question_list' assessment.id %}"
-           class="inline-flex items-center text-sm font-medium text-teal-700 hover:text-teal-900">
+           class="inline-flex items-center text-sm font-medium text-teal-700 hover:text-teal-900 dark:text-zinc-400 dark:hover:text-[#ef233c] transition">
             ← Back to Questions
         </a>
 
-        <p class="text-sm font-semibold text-teal-600 mt-6 mb-2">
+        <p class="text-sm font-semibold text-teal-600 dark:text-[#ef233c] dark:tracking-widest mt-6 mb-2">
             AI ASSESSMENT GENERATOR
         </p>
 
-        <h1 class="text-2xl md:text-3xl font-bold text-slate-900">
+        <h1 class="text-2xl md:text-3xl font-bold text-slate-900 dark:text-white">
             Generate Questions with AI
         </h1>
 
-        <p class="text-slate-500 mt-2">
+        <p class="text-slate-500 dark:text-zinc-400 mt-2">
             Create assessment questions automatically from your learning material.
         </p>
 
@@ -31,19 +30,19 @@
         {% for message in messages %}
             <div class="mb-5 p-4 rounded-xl text-sm font-medium
                 {% if message.tags == 'error' %}
-                    bg-red-50 text-red-700 border border-red-200
+                    bg-red-50 text-red-700 border border-red-200 dark:bg-[#ef233c]/10 dark:text-red-200 dark:border-[#ef233c]/30
                 {% else %}
-                    bg-teal-50 text-teal-700 border border-teal-200
+                    bg-teal-50 text-teal-700 border border-teal-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30
                 {% endif %}">
                 {{ message }}
             </div>
         {% endfor %}
     {% endif %}
 
-    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden dark:bg-zinc-900/50 dark:backdrop-blur-md dark:border-white/10">
 
-        <div class="bg-slate-900 p-6 md:p-7">
-            <p class="text-teal-300 text-sm font-semibold mb-2">
+        <div class="bg-slate-900 dark:bg-gradient-to-r dark:from-[#1a0505] dark:to-black dark:border-b dark:border-white/10 p-6 md:p-7">
+            <p class="text-teal-300 dark:text-[#ef233c] text-sm font-semibold mb-2">
                 CURRENT ASSESSMENT
             </p>
 
@@ -51,7 +50,7 @@
                 {{ assessment.title }}
             </h2>
 
-            <p class="text-slate-300 text-sm mt-2">
+            <p class="text-slate-300 dark:text-zinc-400 text-sm mt-2">
                 Upload a PDF to generate multiple-choice questions.
             </p>
         </div>
@@ -63,20 +62,20 @@
                 {% csrf_token %}
 
                 <div>
-                    <label class="block text-sm font-semibold text-slate-800 mb-3">
+                    <label class="block text-sm font-semibold text-slate-800 dark:text-zinc-200 mb-3">
                         Upload Learning Material
                     </label>
 
-                    <div class="border-2 border-dashed border-slate-300 rounded-xl p-5 md:p-6 bg-slate-50">
+                    <div class="border-2 border-dashed border-slate-300 rounded-xl p-5 md:p-6 bg-slate-50 dark:border-white/15 dark:bg-white/[0.03]">
 
                         {{ form.pdf_file }}
 
-                        <p class="text-xs text-slate-500 mt-3">
+                        <p class="text-xs text-slate-500 dark:text-zinc-400 mt-3">
                             Supported format: PDF · Maximum size: 10 MB
                         </p>
 
                         {% if form.pdf_file.errors %}
-                            <div class="text-sm text-red-600 mt-2">
+                            <div class="text-sm text-red-600 dark:text-[#ef233c] mt-2">
                                 {{ form.pdf_file.errors }}
                             </div>
                         {% endif %}
@@ -85,30 +84,30 @@
                 </div>
 
                 <div>
-                    <label class="block text-sm font-semibold text-slate-800 mb-3">
+                    <label class="block text-sm font-semibold text-slate-800 dark:text-zinc-200 mb-3">
                         Number of Questions
                     </label>
 
                     {{ form.number_of_questions }}
 
                     {% if form.number_of_questions.errors %}
-                        <div class="text-sm text-red-600 mt-2">
+                        <div class="text-sm text-red-600 dark:text-[#ef233c] mt-2">
                             {{ form.number_of_questions.errors }}
                         </div>
                     {% endif %}
 
                 </div>
 
-                <div class="flex gap-3 items-start bg-amber-50 border border-amber-200 rounded-xl p-4">
+                <div class="flex gap-3 items-start bg-amber-50 border border-amber-200 rounded-xl p-4 dark:bg-amber-500/10 dark:border-amber-500/30">
 
-                    <span class="text-xl">!</span>
+                    <span class="text-xl dark:text-amber-400">!</span>
 
                     <div>
-                        <p class="text-sm font-semibold text-amber-900">
+                        <p class="text-sm font-semibold text-amber-900 dark:text-amber-300">
                             Admin Review Required
                         </p>
 
-                        <p class="text-sm text-amber-800 mt-1">
+                        <p class="text-sm text-amber-800 dark:text-amber-200/80 mt-1">
                             Generated questions will remain pending until you review and approve them.
                         </p>
                     </div>
@@ -116,7 +115,7 @@
                 </div>
 
                 {% if form.non_field_errors %}
-                    <div class="text-sm text-red-600">
+                    <div class="text-sm text-red-600 dark:text-[#ef233c]">
                         {{ form.non_field_errors }}
                     </div>
                 {% endif %}
@@ -124,12 +123,12 @@
                 <div class="flex flex-col sm:flex-row gap-3 pt-2">
 
                     <button type="submit"
-                            class="flex-1 bg-teal-700 text-white font-semibold px-6 py-3.5 rounded-xl hover:bg-teal-800 transition shadow-sm">
-                        ✨ Generate Questions
+                            class="flex-1 bg-teal-700 text-white font-semibold px-6 py-3.5 rounded-xl hover:bg-teal-800 transition shadow-sm shiny-cta cursor-pointer">
+                        <span class="relative z-10">✨ Generate Questions</span>
                     </button>
 
                     <a href="{% url 'question_list' assessment.id %}"
-                       class="flex-1 text-center border border-slate-300 text-slate-700 font-semibold px-6 py-3.5 rounded-xl hover:bg-slate-50 transition">
+                       class="flex-1 text-center border border-slate-300 text-slate-700 font-semibold px-6 py-3.5 rounded-xl hover:bg-slate-50 dark:border-white/15 dark:bg-white/5 dark:text-zinc-300 dark:hover:bg-white/10 transition">
                         Cancel
                     </a>
 

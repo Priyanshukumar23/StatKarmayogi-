@@ -1,45 +1,212 @@
-
 {% extends 'base.html' %}
 
-{% block title %}Create Subject{% endblock %}
+{% block title %}{% if edit_mode %}Edit Subject{% else %}Create Subject{% endif %}{% endblock %}
 
 {% block content %}
-<div class="p-6 md:p-8 max-w-3xl">
-    <h1 class="text-2xl font-bold text-slate-800">
-        Create Subject
-    </h1>
+<div class="p-6 md:p-8 max-w-3xl animate-fade-up">
+    <div class="flex items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-800 dark:text-white">
+                {% if edit_mode %}Edit Subject{% else %}Create Subject{% endif %}
+            </h1>
 
-    <p class="text-sm text-slate-500 mt-2">
-        Add a new learning subject to the platform.
-    </p>
+            <p class="text-sm text-slate-500 dark:text-zinc-400 mt-2">
+                {% if edit_mode %}
+                    Update subject details, syllabus, documentation, and video resources.
+                {% else %}
+                    Add a new learning subject along with its syllabus, documentation, and video resources.
+                {% endif %}
+            </p>
+        </div>
 
-    <div class="bg-white rounded-xl border border-slate-200 p-6 mt-6">
-        <form method="POST">
+        <a
+            href="{% url 'subject_list' %}"
+            class="text-sm font-medium text-teal-600 hover:text-teal-700 dark:text-zinc-400 dark:hover:text-[#ef233c] transition shrink-0"
+        >
+            ← Back to Subjects
+        </a>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 p-6 mt-6 dark:bg-zinc-900/50 dark:backdrop-blur-md dark:border-white/10 noir-card">
+        <form method="POST" enctype="multipart/form-data">
             {% csrf_token %}
 
             <div class="mb-5">
-                <label class="block text-sm font-medium mb-2">
+                <label class="block text-sm font-medium mb-2 dark:text-zinc-300">
                     Subject Name
                 </label>
                 {{ form.name }}
-                {{ form.name.errors }}
+                {% for error in form.name.errors %}
+                    <p class="text-sm text-red-600 dark:text-[#ef233c] mt-1">{{ error }}</p>
+                {% endfor %}
             </div>
 
-            <div class="mb-5">
-                <label class="block text-sm font-medium mb-2">
+            <div class="mb-6">
+                <label class="block text-sm font-medium mb-2 dark:text-zinc-300">
                     Description
                 </label>
                 {{ form.description }}
-                {{ form.description.errors }}
+                {% for error in form.description.errors %}
+                    <p class="text-sm text-red-600 dark:text-[#ef233c] mt-1">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <!-- Course Resources 3-Tab Section -->
+            <div class="mb-6 border border-slate-200 dark:border-white/10 rounded-xl overflow-hidden bg-slate-50/70 dark:bg-white/[0.02]">
+                <div class="px-4 pt-4 pb-3 border-b border-slate-200 dark:border-white/10">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-[#ef233c] mb-3">
+                        Course Resources
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" role="tablist">
+                        <button
+                            type="button"
+                            role="tab"
+                            data-tab-target="syllabus"
+                            class="subject-tab-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-sm font-semibold border transition cursor-pointer bg-white text-teal-700 border-slate-200 shadow-xs dark:bg-[#ef233c]/15 dark:text-white dark:border-[#ef233c]/50"
+                        >
+                            <span>📄</span>
+                            <span>Upload Syllabus</span>
+                            {% if form.syllabus.errors %}
+                                <span class="w-2 h-2 rounded-full bg-red-600 dark:bg-[#ef233c]"></span>
+                            {% endif %}
+                        </button>
+
+                        <button
+                            type="button"
+                            role="tab"
+                            data-tab-target="documentation"
+                            class="subject-tab-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-sm font-semibold border border-transparent text-slate-600 hover:text-slate-900 hover:bg-white/60 dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/5 transition cursor-pointer"
+                        >
+                            <span>📘</span>
+                            <span>Documentation Link</span>
+                            {% if form.documentation_link.errors %}
+                                <span class="w-2 h-2 rounded-full bg-red-600 dark:bg-[#ef233c]"></span>
+                            {% endif %}
+                        </button>
+
+                        <button
+                            type="button"
+                            role="tab"
+                            data-tab-target="video"
+                            class="subject-tab-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-sm font-semibold border border-transparent text-slate-600 hover:text-slate-900 hover:bg-white/60 dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/5 transition cursor-pointer"
+                        >
+                            <span>🎬</span>
+                            <span>Video Link</span>
+                            {% if form.video_link.errors %}
+                                <span class="w-2 h-2 rounded-full bg-red-600 dark:bg-[#ef233c]"></span>
+                            {% endif %}
+                        </button>
+                    </div>
+                </div>
+
+                <div class="p-5 bg-white dark:bg-transparent">
+                    <!-- Tab 1: Upload Syllabus -->
+                    <div data-tab-panel="syllabus" class="subject-tab-panel">
+                        <label class="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-2">
+                            Course Syllabus File
+                        </label>
+                        {{ form.syllabus }}
+                        <p class="text-xs text-slate-500 dark:text-zinc-400 mt-2">
+                            Supported formats: PDF, DOCX, TXT · Maximum size: 10 MB.
+                        </p>
+                        {% if edit_mode and subject.syllabus %}
+                            <div class="mt-3 flex items-center gap-3 text-xs">
+                                <span class="text-slate-500 dark:text-zinc-400">Current file uploaded:</span>
+                                <a
+                                    href="{% url 'view_subject_syllabus' subject.id %}"
+                                    class="font-semibold text-teal-600 hover:text-teal-700 dark:text-[#ef233c] dark:hover:underline"
+                                >
+                                    View Uploaded Syllabus
+                                </a>
+                            </div>
+                        {% endif %}
+                        {% for error in form.syllabus.errors %}
+                            <p class="text-sm text-red-600 dark:text-[#ef233c] mt-2">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Tab 2: Documentation Link -->
+                    <div data-tab-panel="documentation" class="subject-tab-panel hidden">
+                        <label class="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-2">
+                            Course Documentation URL
+                        </label>
+                        {{ form.documentation_link }}
+                        <p class="text-xs text-slate-500 dark:text-zinc-400 mt-2">
+                            Add an external documentation, textbook, or reference URL for learners.
+                        </p>
+                        {% for error in form.documentation_link.errors %}
+                            <p class="text-sm text-red-600 dark:text-[#ef233c] mt-2">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Tab 3: Video Link -->
+                    <div data-tab-panel="video" class="subject-tab-panel hidden">
+                        <label class="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-2">
+                            Course Video URL
+                        </label>
+                        {{ form.video_link }}
+                        <p class="text-xs text-slate-500 dark:text-zinc-400 mt-2">
+                            Add a lecture playlist, tutorial, or recorded course video link.
+                        </p>
+                        {% for error in form.video_link.errors %}
+                            <p class="text-sm text-red-600 dark:text-[#ef233c] mt-2">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                </div>
             </div>
 
             <button
                 type="submit"
-                class="px-5 py-3 bg-teal-600 text-white rounded-lg hover:bg-teal-700"
+                class="px-5 py-3 bg-teal-600 text-white rounded-lg hover:bg-teal-700 font-semibold transition shiny-cta cursor-pointer"
             >
-                Create Subject
+                <span class="relative z-10">
+                    {% if edit_mode %}Update Subject{% else %}Create Subject{% endif %}
+                </span>
             </button>
         </form>
     </div>
 </div>
+
+<script>
+    (function () {
+        const buttons = document.querySelectorAll('.subject-tab-btn');
+        const panels = document.querySelectorAll('.subject-tab-panel');
+        const activeClasses = [
+            'bg-white', 'text-teal-700', 'border-slate-200', 'shadow-xs',
+            'dark:bg-[#ef233c]/15', 'dark:text-white', 'dark:border-[#ef233c]/50'
+        ];
+        const inactiveClasses = [
+            'border-transparent', 'text-slate-600', 'hover:text-slate-900', 'hover:bg-white/60',
+            'dark:text-zinc-400', 'dark:hover:text-white', 'dark:hover:bg-white/5'
+        ];
+
+        function activateTab(target) {
+            buttons.forEach(function (btn) {
+                const isTarget = btn.dataset.tabTarget === target;
+                btn.setAttribute('aria-selected', String(isTarget));
+                activeClasses.forEach(function (cls) { btn.classList.toggle(cls, isTarget); });
+                inactiveClasses.forEach(function (cls) { btn.classList.toggle(cls, !isTarget); });
+            });
+
+            panels.forEach(function (panel) {
+                panel.classList.toggle('hidden', panel.dataset.tabPanel !== target);
+            });
+        }
+
+        buttons.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                activateTab(btn.dataset.tabTarget);
+            });
+        });
+
+        {% if form.documentation_link.errors %}
+            activateTab('documentation');
+        {% elif form.video_link.errors %}
+            activateTab('video');
+        {% else %}
+            activateTab('syllabus');
+        {% endif %}
+    })();
+</script>
 {% endblock %}

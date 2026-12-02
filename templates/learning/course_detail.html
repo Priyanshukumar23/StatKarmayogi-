@@ -1,0 +1,380 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ subject.name }} | Course{% endblock %}
+
+{% block content %}
+<div class="p-6 md:p-8 max-w-6xl mx-auto animate-fade-up">
+
+    <!-- Top Navigation & Header -->
+    <div class="mb-6">
+        <a
+            href="{% url 'learner_subject_list' %}"
+            class="inline-flex items-center text-sm font-medium text-teal-600 hover:text-teal-700 dark:text-zinc-400 dark:hover:text-[#ef233c] transition mb-4"
+        >
+            ← Back to Explore Subjects
+        </a>
+
+        {% if messages %}
+            <div class="space-y-3 mb-5">
+                {% for message in messages %}
+                    <div class="p-4 rounded-xl text-sm font-medium
+                        {% if message.tags == 'error' %}
+                            bg-red-50 text-red-700 border border-red-200 dark:bg-[#ef233c]/10 dark:text-red-200 dark:border-[#ef233c]/30
+                        {% else %}
+                            bg-teal-50 text-teal-800 border border-teal-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30
+                        {% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-sm dark:bg-zinc-900/50 dark:backdrop-blur-md dark:border-white/10 noir-card">
+            <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2.5 mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-teal-600 dark:text-[#ef233c]">
+                            Course Workspace
+                        </span>
+
+                        {% if enrollment %}
+                            {% if enrollment.is_completed %}
+                                <span class="text-xs font-semibold px-3 py-1 rounded-full bg-green-50 text-green-700 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border dark:border-emerald-500/30">
+                                    ✓ Completed ({{ enrollment.best_score }}%)
+                                </span>
+                            {% elif enrollment.is_learning_done %}
+                                <span class="text-xs font-semibold px-3 py-1 rounded-full bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400 dark:border dark:border-amber-500/30">
+                                    Self-Paced Learning Done
+                                </span>
+                            {% else %}
+                                <span class="text-xs font-semibold px-3 py-1 rounded-full bg-teal-50 text-teal-700 dark:bg-[#ef233c]/15 dark:text-[#ef233c] dark:border dark:border-[#ef233c]/30">
+                                    Enrolled · Self-Paced In Progress
+                                </span>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+
+                    <h1 class="text-2xl md:text-3xl font-bold text-slate-900 dark:text-white">
+                        {{ subject.name }}
+                    </h1>
+
+                    {% if subject.description %}
+                        <p class="text-slate-500 dark:text-zinc-400 mt-2 max-w-3xl">
+                            {{ subject.description }}
+                        </p>
+                    {% endif %}
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 shrink-0">
+                    {% if not enrollment %}
+                        <form method="POST" action="{% url 'enroll_course' subject.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="course_detail" />
+                            <button
+                                type="submit"
+                                class="px-5 py-2.5 bg-teal-600 text-white rounded-xl font-semibold text-sm hover:bg-teal-700 transition shiny-cta cursor-pointer"
+                            >
+                                <span class="relative z-10">Enroll Course</span>
+                            </button>
+                        </form>
+                    {% else %}
+                        {% if not enrollment.is_learning_done %}
+                            <form method="POST" action="{% url 'mark_course_done' subject.id %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="course_detail" />
+                                <button
+                                    type="submit"
+                                    class="px-5 py-2.5 bg-teal-700 text-white rounded-xl font-semibold text-sm hover:bg-teal-800 transition shiny-cta cursor-pointer"
+                                >
+                                    <span class="relative z-10">✓ Mark This Course Done (Self-Paced)</span>
+                                </button>
+                            </form>
+                        {% endif %}
+
+                        <form
+                            method="POST"
+                            action="{% url 'drop_course' subject.id %}"
+                            onsubmit="return confirm('Are you sure you want to withdraw / drop this course?');"
+                        >
+                            {% csrf_token %}
+                            <button
+                                type="submit"
+                                class="px-4 py-2.5 rounded-xl border border-red-200 bg-red-50 text-red-700 text-sm font-semibold hover:bg-red-100 dark:border-[#ef233c]/40 dark:bg-[#ef233c]/10 dark:text-[#ef233c] dark:hover:bg-[#ef233c]/20 transition cursor-pointer"
+                            >
+                                Withdraw / Drop Course
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Course Learning Resources (Syllabus, Documentation, Video) -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <!-- Syllabus Viewer (2 cols) -->
+        <div class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm dark:bg-zinc-900/50 dark:backdrop-blur-md dark:border-white/10">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-white">
+                        Course Syllabus {% if file_extension %}· {{ file_extension }}{% endif %}
+                    </h2>
+                    <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+                        Review the course syllabus below before taking the assessment.
+                    </p>
+                </div>
+
+                {% if subject.syllabus %}
+                    <a
+                        href="{{ subject.syllabus.url }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="px-4 py-2 rounded-lg bg-teal-600 text-white text-xs font-semibold hover:bg-teal-700 dark:bg-[#ef233c] dark:hover:bg-red-700 transition"
+                    >
+                        Open / Download Syllabus
+                    </a>
+                {% endif %}
+            </div>
+
+            {% if subject.syllabus %}
+                {% if is_pdf %}
+                    <iframe
+                        src="{{ subject.syllabus.url }}"
+                        title="{{ subject.name }} Syllabus PDF"
+                        class="w-full h-[520px] rounded-xl border border-slate-200 dark:border-white/10 bg-white"
+                    ></iframe>
+                {% elif syllabus_text %}
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 dark:bg-white/5 dark:border-white/10 max-h-[520px] overflow-y-auto">
+                        <pre class="whitespace-pre-wrap font-sans text-sm leading-relaxed text-slate-700 dark:text-zinc-300">{{ syllabus_text }}</pre>
+                    </div>
+                {% else %}
+                    <div class="p-8 text-center rounded-xl bg-slate-50 dark:bg-white/5">
+                        <p class="text-sm text-slate-500 dark:text-zinc-400">
+                            Preview unavailable. Use "Open / Download Syllabus" above to view the file.
+                        </p>
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="p-8 text-center rounded-xl bg-slate-50 border border-slate-100 dark:bg-white/5 dark:border-white/10">
+                    <p class="text-sm text-slate-500 dark:text-zinc-400">
+                        No syllabus file uploaded for this course yet.
+                    </p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- External Links & Topics (1 col) -->
+        <div class="space-y-6">
+            <!-- Video & Documentation Links -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm dark:bg-zinc-900/50 dark:backdrop-blur-md dark:border-white/10 noir-card">
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-4">
+                    Course Links
+                </h2>
+
+                {% if subject.documentation_link or subject.video_link %}
+                    <div class="space-y-3">
+                        {% if subject.documentation_link %}
+                            <a
+                                href="{{ subject.documentation_link }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="flex items-center justify-between p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-teal-400 hover:bg-teal-50/50 dark:bg-white/5 dark:border-white/10 dark:hover:border-[#ef233c]/60 dark:hover:bg-[#ef233c]/10 transition"
+                            >
+                                <div>
+                                    <p class="text-sm font-semibold text-slate-800 dark:text-white">
+                                        📘 Documentation Link
+                                    </p>
+                                    <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5 truncate max-w-[200px]">
+                                        {{ subject.documentation_link }}
+                                    </p>
+                                </div>
+                                <span class="text-xs font-semibold text-teal-700 dark:text-[#ef233c]">Open →</span>
+                            </a>
+                        {% endif %}
+
+                        {% if subject.video_link %}
+                            <a
+                                href="{{ subject.video_link }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="flex items-center justify-between p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-teal-400 hover:bg-teal-50/50 dark:bg-white/5 dark:border-white/10 dark:hover:border-[#ef233c]/60 dark:hover:bg-[#ef233c]/10 transition"
+                            >
+                                <div>
+                                    <p class="text-sm font-semibold text-slate-800 dark:text-white">
+                                        🎬 Video Course Link
+                                    </p>
+                                    <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5 truncate max-w-[200px]">
+                                        {{ subject.video_link }}
+                                    </p>
+                                </div>
+                                <span class="text-xs font-semibold text-teal-700 dark:text-[#ef233c]">Watch →</span>
+                            </a>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <p class="text-sm text-slate-400 dark:text-zinc-500">
+                        No documentation or video links added for this course.
+                    </p>
+                {% endif %}
+            </div>
+
+            <!-- Topics Covered -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm dark:bg-zinc-900/50 dark:backdrop-blur-md dark:border-white/10 noir-card">
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-4">
+                    Topics Covered
+                </h2>
+
+                <div class="space-y-2.5">
+                    {% for topic in subject.topics.all %}
+                        <div class="p-3 rounded-lg bg-slate-50 border border-slate-100 dark:bg-white/5 dark:border-white/10">
+                            <p class="text-sm font-semibold text-slate-800 dark:text-white">
+                                {{ topic.name }}
+                            </p>
+                            {% if topic.description %}
+                                <p class="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+                                    {{ topic.description }}
+                                </p>
+                            {% endif %}
+                        </div>
+                    {% empty %}
+                        <p class="text-sm text-slate-400 dark:text-zinc-500">
+                            No topics added yet.
+                        </p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Course Completion & Assessments Section -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-sm dark:bg-zinc-900/50 dark:backdrop-blur-md dark:border-white/10 noir-card">
+        {% if not enrollment %}
+            <div class="text-center py-4">
+                <h2 class="text-xl font-bold text-slate-900 dark:text-white">
+                    Enroll to Start Learning
+                </h2>
+                <p class="text-sm text-slate-500 dark:text-zinc-400 mt-2">
+                    Enroll in this course to mark your self-paced learning done and unlock its assessments.
+                </p>
+            </div>
+        {% elif not enrollment.is_learning_done %}
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-teal-600 dark:text-[#ef233c]">
+                        Step 1 · Self-Paced Learning
+                    </p>
+                    <h2 class="text-xl font-bold text-slate-900 dark:text-white mt-1">
+                        Finished studying the syllabus, docs, and video?
+                    </h2>
+                    <p class="text-sm text-slate-500 dark:text-zinc-400 mt-1">
+                        Mark this course done to unlock its assessments. You will need at least <strong>75%</strong> to complete the course.
+                    </p>
+                </div>
+
+                <form method="POST" action="{% url 'mark_course_done' subject.id %}" class="shrink-0">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="course_detail" />
+                    <button
+                        type="submit"
+                        class="px-6 py-3 bg-teal-700 text-white rounded-xl font-semibold text-sm hover:bg-teal-800 transition shiny-cta cursor-pointer"
+                    >
+                        <span class="relative z-10">✓ Mark This Course Completed (Self-Paced)</span>
+                    </button>
+                </form>
+            </div>
+        {% else %}
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-teal-600 dark:text-[#ef233c]">
+                        Step 2 · Complete Course Assessment (Min {{ passing_percentage }}%)
+                    </p>
+                    <h2 class="text-xl font-bold text-slate-900 dark:text-white mt-1">
+                        Assessments for {{ subject.name }}
+                    </h2>
+                </div>
+
+                <a
+                    href="{% url 'learner_assessment_list' %}?subject={{ subject.id }}"
+                    class="text-sm font-semibold text-teal-600 hover:text-teal-700 dark:text-[#ef233c] dark:hover:underline"
+                >
+                    Open in Available Assessments →
+                </a>
+            </div>
+
+            {% if enrollment.is_completed %}
+                <div class="mb-6 p-4 rounded-xl bg-green-50 border border-green-200 dark:bg-emerald-500/10 dark:border-emerald-500/30 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <p class="text-sm font-semibold text-green-800 dark:text-emerald-300">
+                        ✓ Congratulations! You passed with {{ enrollment.best_score }}% and completed "{{ subject.name }}".
+                    </p>
+                    <a href="{% url 'profile' %}" class="text-xs font-semibold text-green-700 dark:text-emerald-400 underline">
+                        View in My Profile →
+                    </a>
+                </div>
+            {% endif %}
+
+            {% if course_assessments %}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {% for item in course_assessments %}
+                        {% with assessment=item.assessment %}
+                        <div class="p-5 rounded-xl bg-slate-50 border border-slate-200 dark:bg-white/5 dark:border-white/10 flex flex-col justify-between gap-4">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="text-xs font-semibold text-slate-500 dark:text-zinc-400">
+                                        {{ assessment.total_questions }} Questions · Pass ≥ {{ passing_percentage }}%
+                                    </span>
+
+                                    {% if item.passed %}
+                                        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-green-50 text-green-700 dark:bg-emerald-500/15 dark:text-emerald-400">
+                                            ✓ Passed ({{ item.best_score }}%)
+                                        </span>
+                                    {% elif item.best_score is not None %}
+                                        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400">
+                                            Best: {{ item.best_score }}%
+                                        </span>
+                                    {% endif %}
+                                </div>
+
+                                <h3 class="text-base font-bold text-slate-900 dark:text-white">
+                                    {{ assessment.title }}
+                                </h3>
+
+                                {% if assessment.topic %}
+                                    <p class="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+                                        Topic: {{ assessment.topic.name }}
+                                    </p>
+                                {% endif %}
+                            </div>
+
+                            <form method="POST" action="{% url 'start_assessment' assessment.id %}">
+                                {% csrf_token %}
+                                <button
+                                    type="submit"
+                                    class="w-full py-2.5 px-4 bg-teal-700 text-white rounded-lg font-semibold text-sm hover:bg-teal-800 transition shiny-cta cursor-pointer"
+                                >
+                                    <span class="relative z-10">
+                                        {% if item.best_score is not None and not item.passed %}
+                                            Try Again →
+                                        {% elif item.passed %}
+                                            Re-attempt Assessment →
+                                        {% else %}
+                                            Give Assessment →
+                                        {% endif %}
+                                    </span>
+                                </button>
+                            </form>
+                        </div>
+                        {% endwith %}
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="p-6 text-center rounded-xl bg-slate-50 border border-slate-100 dark:bg-white/5 dark:border-white/10">
+                    <p class="text-sm text-slate-500 dark:text-zinc-400">
+                        No approved assessments have been published for this course yet.
+                    </p>
+                </div>
+            {% endif %}
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

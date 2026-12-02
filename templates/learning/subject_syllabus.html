@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ subject.name }} Syllabus{% endblock %}
+
+{% block content %}
+<div class="p-6 md:p-8 max-w-6xl mx-auto animate-fade-up">
+
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+        <div>
+            <div class="flex items-center gap-4 mb-3">
+                <a
+                    href="{% url 'learner_subject_list' %}"
+                    class="text-sm font-medium text-teal-600 hover:text-teal-700 dark:text-zinc-400 dark:hover:text-[#ef233c] transition"
+                >
+                    ← Explore Subjects
+                </a>
+
+                {% if request.user.role == 'admin' %}
+                    <a
+                        href="{% url 'subject_list' %}"
+                        class="text-sm font-medium text-slate-500 hover:text-slate-700 dark:text-zinc-500 dark:hover:text-white transition"
+                    >
+                        Manage Subjects
+                    </a>
+                {% endif %}
+            </div>
+
+            <p class="text-xs font-semibold uppercase tracking-wider text-teal-600 dark:text-[#ef233c] mb-1">
+                Course Syllabus · {{ file_extension }}
+            </p>
+
+            <h1 class="text-2xl md:text-3xl font-bold text-slate-900 dark:text-white">
+                {{ subject.name }}
+            </h1>
+
+            {% if subject.description %}
+                <p class="text-sm text-slate-500 dark:text-zinc-400 mt-1">
+                    {{ subject.description }}
+                </p>
+            {% endif %}
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+            {% if subject.documentation_link %}
+                <a
+                    href="{{ subject.documentation_link }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="px-4 py-2.5 rounded-lg border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 dark:border-white/15 dark:bg-white/5 dark:text-zinc-200 dark:hover:border-[#ef233c]/60 dark:hover:bg-white/10 transition"
+                >
+                    📘 Documentation
+                </a>
+            {% endif %}
+
+            {% if subject.video_link %}
+                <a
+                    href="{{ subject.video_link }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="px-4 py-2.5 rounded-lg border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 dark:border-white/15 dark:bg-white/5 dark:text-zinc-200 dark:hover:border-[#ef233c]/60 dark:hover:bg-white/10 transition"
+                >
+                    🎬 Watch Video
+                </a>
+            {% endif %}
+
+            <a
+                href="{{ subject.syllabus.url }}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="px-4 py-2.5 bg-teal-600 text-white rounded-lg text-sm font-semibold hover:bg-teal-700 transition shiny-cta"
+            >
+                <span class="relative z-10">Open / Download File</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 md:p-6 shadow-sm dark:bg-zinc-900/50 dark:backdrop-blur-md dark:border-white/10">
+        {% if is_pdf %}
+            <iframe
+                src="{{ subject.syllabus.url }}"
+                title="{{ subject.name }} Syllabus PDF"
+                class="w-full h-[75vh] rounded-xl border border-slate-200 dark:border-white/10 bg-white"
+            ></iframe>
+        {% else %}
+            {% if syllabus_text %}
+                <pre class="whitespace-pre-wrap font-sans text-sm leading-relaxed text-slate-700 dark:text-zinc-300">{{ syllabus_text }}</pre>
+            {% else %}
+                <div class="py-12 text-center">
+                    <p class="text-slate-500 dark:text-zinc-400">
+                        Preview is unavailable for this file. Use "Open / Download File" above to view it.
+                    </p>
+                </div>
+            {% endif %}
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

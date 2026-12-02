@@ -1,7 +1,213 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @source "../../templates/**/*.html";
 @source "../../accounts/**/*.py";
 @source "../../learning/**/*.py";
 @source "../../assessment/**/*.py";
 @source "../../recommendations/**/*.py";
+
+:root {
+    --accent-red: #ef233c;
+    --accent-red-glow: rgba(239, 35, 60, 0.5);
+}
+
+@keyframes fade-in-up {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes border-spin {
+    from { --gradient-angle: 0deg; }
+    to { --gradient-angle: 360deg; }
+}
+
+@keyframes shimmer {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes animStar {
+    from { transform: translateY(0px); }
+    to { transform: translateY(-2000px); }
+}
+
+@property --gradient-angle {
+    syntax: "<angle>";
+    initial-value: 0deg;
+    inherits: false;
+}
+
+.font-manrope { font-family: 'Manrope', sans-serif; }
+.font-inter { font-family: 'Inter', sans-serif; }
+
+/* Parallax Stars */
+.stars-1 {
+    box-shadow: 234px 124px #fff, 654px 345px #fff, 876px 12px #fff, 1200px 800px #fff, 400px 1500px #fff, 1800px 200px #fff, 100px 1000px #fff, 900px 1900px #fff, 500px 600px #fff, 1400px 100px #fff, 300px 400px #fff, 1600px 1200px #fff;
+}
+.stars-2 {
+    box-shadow: 123px 456px #fff, 789px 234px #fff, 456px 890px #fff, 1100px 300px #fff, 200px 1200px #fff, 1500px 500px #fff, 600px 1700px #fff, 1300px 900px #fff;
+}
+
+.gradient-blur {
+    position: fixed;
+    z-index: 30;
+    inset: 0 0 auto 0;
+    height: 96px;
+    pointer-events: none;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.8), transparent);
+    backdrop-filter: blur(8px);
+    mask-image: linear-gradient(to bottom, black, transparent);
+}
+
+.text-stroke {
+    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.1);
+    color: transparent;
+}
+
+/* Red Noir Dark Mode Overrides & Signatures */
+html.dark {
+    color-scheme: dark;
+}
+
+html.dark body {
+    background-color: #000000;
+    color: #ffffff;
+    font-family: 'Inter', sans-serif;
+}
+
+html.dark h1,
+html.dark h2,
+html.dark h3,
+html.dark h4 {
+    font-family: 'Manrope', sans-serif;
+}
+
+html.dark ::selection {
+    background: #ef233c;
+    color: #ffffff;
+}
+
+html.dark .animate-fade-up {
+    animation: fade-in-up 0.7s ease-out forwards;
+}
+
+/* Shiny CTA Button (active in Red Noir dark mode) */
+html.dark .shiny-cta {
+    --gradient-angle: 0deg;
+    position: relative;
+    overflow: hidden;
+    border-radius: 9999px;
+    background: linear-gradient(#000000, #000000) padding-box,
+        conic-gradient(from var(--gradient-angle), transparent 0%, #ef233c 5%, #ef233c 15%, #ef233c 30%, transparent 40%, transparent 100%) border-box;
+    border: 2px solid transparent;
+    color: #ffffff;
+    cursor: pointer;
+    isolation: isolate;
+    animation: border-spin 2.5s linear infinite;
+    box-shadow: 0 0 24px rgba(239, 35, 60, 0.18);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+html.dark .shiny-cta:hover {
+    box-shadow: 0 0 32px rgba(239, 35, 60, 0.35);
+}
+
+html.dark .shiny-cta::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 50%, white 0.5px, transparent 0);
+    background-size: 4px 4px;
+    opacity: 0.1;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* Red Noir Card Radial Hover Glow */
+html.dark .noir-card {
+    position: relative;
+    overflow: hidden;
+}
+
+html.dark .noir-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at top right, rgba(239, 35, 60, 0.12), transparent 65%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+}
+
+html.dark .noir-card:hover::after {
+    opacity: 1;
+}
+
+/* Django Form Controls in Dark Mode */
+html.dark input:not([type="radio"]):not([type="checkbox"]):not([type="file"]):not([type="submit"]),
+html.dark select,
+html.dark textarea {
+    width: 100%;
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    border-radius: 0.75rem;
+    padding: 0.65rem 0.95rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+html.dark input:not([type="radio"]):not([type="checkbox"]):not([type="file"]):focus,
+html.dark select:focus,
+html.dark textarea:focus {
+    outline: none;
+    border-color: #ef233c;
+    box-shadow: 0 0 0 2px rgba(239, 35, 60, 0.25);
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+    color: #71717a;
+}
+
+html.dark select option {
+    background-color: #09090b;
+    color: #ffffff;
+}
+
+html.dark input[type="file"] {
+    background-color: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.12);
+    color: #d4d4d8;
+}
+
+html.dark input[type="file"]::file-selector-button {
+    background-color: #ef233c;
+    color: #ffffff;
+    border: 0;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+html.dark input[type="file"]::file-selector-button:hover {
+    background-color: #dc2626;
+}
+
+html.dark input[type="radio"] {
+    accent-color: #ef233c;
+}
+
+/* Form help text & errors in Django {{ field }} */
+html.dark .helptext {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: 0.75rem;
+    color: #71717a;
+}
+
+html.dark ul.errorlist {
+    margin-top: 0.35rem;
+    font-size: 0.875rem;
+    color: #f87171;
+}

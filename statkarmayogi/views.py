@@ -3,7 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q
 
 from accounts.models import User
-from learning.models import LearningMaterial, Subject, Topic
+from learning.models import LearningMaterial, Subject, Topic, CourseEnrollment
 from assessment.models import Assessment, Question, AssessmentAttempt, AttemptAnswer
 from recommendations.models import StudyPlan
 
@@ -70,6 +70,10 @@ def home(request):
             else:
                 competency_level = 'Proficient'
 
+        enrollments = CourseEnrollment.objects.filter(
+            user=request.user
+        ).select_related('subject').order_by('-enrolled_at')
+
         context = {
             'is_admin': False,
             'total_materials': total_materials,
@@ -79,6 +83,10 @@ def home(request):
             'total_study_plans': StudyPlan.objects.filter(
                 user=request.user
             ).count(),
+            'enrollments': enrollments,
+            'enrolled_count': enrollments.count(),
+            'learning_done_count': sum(1 for e in enrollments if e.is_learning_done),
+            'completed_count': sum(1 for e in enrollments if e.is_completed),
 
             'recent_activity': AssessmentAttempt.objects.filter(
                 user=request.user,

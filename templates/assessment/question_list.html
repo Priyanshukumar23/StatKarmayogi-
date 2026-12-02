@@ -1,32 +1,31 @@
-
 {% extends 'base.html' %}
 
 {% block title %}Manage Questions{% endblock %}
 
 {% block content %}
-<div class="p-6 md:p-8 max-w-7xl mx-auto">
+<div class="p-6 md:p-8 max-w-7xl mx-auto animate-fade-up">
 
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 mb-8">
 
         <div>
-            <p class="text-sm font-medium text-teal-600 mb-2">
+            <p class="text-sm font-medium text-teal-600 dark:text-[#ef233c] dark:uppercase dark:tracking-widest mb-2">
                 Assessment Management
             </p>
 
-            <h1 class="text-2xl md:text-3xl font-bold text-slate-900">
+            <h1 class="text-2xl md:text-3xl font-bold text-slate-900 dark:text-white">
                 Manage Questions
             </h1>
 
-            <p class="text-slate-500 mt-2">
+            <p class="text-slate-500 dark:text-zinc-400 mt-2">
                 {{ assessment.title }}
             </p>
 
             <div class="flex flex-wrap gap-3 mt-4">
-                <span class="bg-teal-50 text-teal-700 text-sm font-medium px-3 py-1.5 rounded-lg">
+                <span class="bg-teal-50 text-teal-700 text-sm font-medium px-3 py-1.5 rounded-lg dark:bg-emerald-500/10 dark:text-emerald-400 dark:border dark:border-emerald-500/30">
                     {{ assessment.total_questions }} Approved
                 </span>
 
-                <span class="bg-amber-50 text-amber-700 text-sm font-medium px-3 py-1.5 rounded-lg">
+                <span class="bg-amber-50 text-amber-700 text-sm font-medium px-3 py-1.5 rounded-lg dark:bg-amber-500/10 dark:text-amber-400 dark:border dark:border-amber-500/30">
                     {{ questions|length }} Total Questions
                 </span>
             </div>
@@ -35,13 +34,15 @@
         <div class="flex flex-wrap gap-3">
 
             <a href="{% url 'generate_questions' assessment.id %}"
-               class="inline-flex items-center justify-center gap-2 bg-teal-700 text-white font-semibold px-5 py-3 rounded-xl shadow-sm hover:bg-teal-800 transition">
-                <span>✨</span>
-                Generate with AI
+               class="inline-flex items-center justify-center gap-2 bg-teal-700 text-white font-semibold px-5 py-3 rounded-xl shadow-sm hover:bg-teal-800 transition shiny-cta">
+                <span class="relative z-10 flex items-center gap-2">
+                    <span>✨</span>
+                    Generate with AI
+                </span>
             </a>
 
             <a href="{% url 'add_question' assessment.id %}"
-               class="inline-flex items-center justify-center bg-slate-800 text-white font-semibold px-5 py-3 rounded-xl shadow-sm hover:bg-slate-900 transition">
+               class="inline-flex items-center justify-center bg-slate-800 text-white font-semibold px-5 py-3 rounded-xl shadow-sm hover:bg-slate-900 dark:bg-white/5 dark:border dark:border-white/15 dark:hover:border-white/30 dark:hover:bg-white/10 transition">
                 + Add Question
             </a>
 
@@ -53,9 +54,9 @@
             {% for message in messages %}
                 <div class="p-4 rounded-xl text-sm font-medium
                     {% if message.tags == 'error' %}
-                        bg-red-50 text-red-700 border border-red-200
+                        bg-red-50 text-red-700 border border-red-200 dark:bg-[#ef233c]/10 dark:text-red-200 dark:border-[#ef233c]/30
                     {% else %}
-                        bg-teal-50 text-teal-700 border border-teal-200
+                        bg-teal-50 text-teal-700 border border-teal-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30
                     {% endif %}">
                     {{ message }}
                 </div>
@@ -67,16 +68,16 @@
 
         {% for question in questions %}
 
-            <div class="bg-white border border-slate-200 rounded-2xl p-5 md:p-7 shadow-sm hover:shadow-md transition">
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 md:p-7 shadow-sm hover:shadow-md transition dark:bg-zinc-900/50 dark:backdrop-blur-md dark:border-white/10 dark:hover:border-white/20 noir-card">
 
                 <div class="flex flex-col md:flex-row md:justify-between md:items-start gap-4">
 
                     <div class="flex-1">
-                        <p class="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-2">
+                        <p class="text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-zinc-500 mb-2">
                             Question {{ forloop.counter }}
                         </p>
 
-                        <h2 class="text-base md:text-lg font-semibold text-slate-900 leading-relaxed">
+                        <h2 class="text-base md:text-lg font-semibold text-slate-900 dark:text-white leading-relaxed">
                             {{ question.question_text }}
                         </h2>
                     </div>
@@ -84,21 +85,21 @@
                     <div class="flex flex-wrap gap-2 shrink-0">
 
                         {% if question.source == 'ai' %}
-                            <span class="text-xs font-semibold bg-indigo-50 text-indigo-700 px-3 py-1.5 rounded-full">
+                            <span class="text-xs font-semibold bg-indigo-50 text-indigo-700 px-3 py-1.5 rounded-full dark:bg-[#ef233c]/15 dark:text-[#ef233c] dark:border dark:border-[#ef233c]/30">
                                 AI Generated
                             </span>
                         {% else %}
-                            <span class="text-xs font-semibold bg-slate-100 text-slate-700 px-3 py-1.5 rounded-full">
+                            <span class="text-xs font-semibold bg-slate-100 text-slate-700 px-3 py-1.5 rounded-full dark:bg-white/10 dark:text-zinc-300 dark:border dark:border-white/10">
                                 Manual
                             </span>
                         {% endif %}
 
                         {% if question.is_approved %}
-                            <span class="text-xs font-semibold bg-green-50 text-green-700 px-3 py-1.5 rounded-full">
+                            <span class="text-xs font-semibold bg-green-50 text-green-700 px-3 py-1.5 rounded-full dark:bg-emerald-500/15 dark:text-emerald-400 dark:border dark:border-emerald-500/30">
                                 Approved
                             </span>
                         {% else %}
-                            <span class="text-xs font-semibold bg-amber-50 text-amber-700 px-3 py-1.5 rounded-full">
+                            <span class="text-xs font-semibold bg-amber-50 text-amber-700 px-3 py-1.5 rounded-full dark:bg-amber-500/15 dark:text-amber-400 dark:border dark:border-amber-500/30">
                                 Pending Review
                             </span>
                         {% endif %}
@@ -108,42 +109,42 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-6">
 
-                    <div class="bg-slate-50 rounded-lg p-3 text-sm text-slate-700">
-                        <span class="font-semibold text-slate-900 mr-2">A.</span>
+                    <div class="bg-slate-50 rounded-lg p-3 text-sm text-slate-700 dark:bg-white/5 dark:border dark:border-white/10 dark:text-zinc-300">
+                        <span class="font-semibold text-slate-900 dark:text-white mr-2">A.</span>
                         {{ question.option_a }}
                     </div>
 
-                    <div class="bg-slate-50 rounded-lg p-3 text-sm text-slate-700">
-                        <span class="font-semibold text-slate-900 mr-2">B.</span>
+                    <div class="bg-slate-50 rounded-lg p-3 text-sm text-slate-700 dark:bg-white/5 dark:border dark:border-white/10 dark:text-zinc-300">
+                        <span class="font-semibold text-slate-900 dark:text-white mr-2">B.</span>
                         {{ question.option_b }}
                     </div>
 
-                    <div class="bg-slate-50 rounded-lg p-3 text-sm text-slate-700">
-                        <span class="font-semibold text-slate-900 mr-2">C.</span>
+                    <div class="bg-slate-50 rounded-lg p-3 text-sm text-slate-700 dark:bg-white/5 dark:border dark:border-white/10 dark:text-zinc-300">
+                        <span class="font-semibold text-slate-900 dark:text-white mr-2">C.</span>
                         {{ question.option_c }}
                     </div>
 
-                    <div class="bg-slate-50 rounded-lg p-3 text-sm text-slate-700">
-                        <span class="font-semibold text-slate-900 mr-2">D.</span>
+                    <div class="bg-slate-50 rounded-lg p-3 text-sm text-slate-700 dark:bg-white/5 dark:border dark:border-white/10 dark:text-zinc-300">
+                        <span class="font-semibold text-slate-900 dark:text-white mr-2">D.</span>
                         {{ question.option_d }}
                     </div>
 
                 </div>
 
-                <div class="mt-5 bg-teal-50 rounded-lg px-4 py-3">
-                    <p class="text-sm font-semibold text-teal-800">
+                <div class="mt-5 bg-teal-50 rounded-lg px-4 py-3 dark:bg-[#ef233c]/10 dark:border dark:border-[#ef233c]/30">
+                    <p class="text-sm font-semibold text-teal-800 dark:text-[#ef233c]">
                         Correct Answer: {{ question.correct_answer }}
                     </p>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-4 mt-5 pt-5 border-t border-slate-100">
+                <div class="flex flex-wrap items-center gap-4 mt-5 pt-5 border-t border-slate-100 dark:border-white/10">
 
                     {% if not question.is_approved %}
 
                         <form method="POST" action="{% url 'approve_question' question.id %}">
                             {% csrf_token %}
                             <button type="submit"
-                                    class="text-sm font-semibold text-green-700 hover:text-green-900">
+                                    class="text-sm font-semibold text-green-700 hover:text-green-900 dark:text-emerald-400 dark:hover:text-emerald-300 cursor-pointer">
                                 ✓ Approve
                             </button>
                         </form>
@@ -153,7 +154,7 @@
                               onsubmit="return confirm('Reject and delete this question?');">
                             {% csrf_token %}
                             <button type="submit"
-                                    class="text-sm font-semibold text-red-600 hover:text-red-800">
+                                    class="text-sm font-semibold text-red-600 hover:text-red-800 dark:text-[#ef233c] dark:hover:text-red-400 cursor-pointer">
                                 Reject
                             </button>
                         </form>
@@ -161,7 +162,7 @@
                     {% endif %}
 
                     <a href="{% url 'edit_question' question.id %}"
-                       class="text-sm font-semibold text-blue-600 hover:text-blue-800">
+                       class="text-sm font-semibold text-blue-600 hover:text-blue-800 dark:text-zinc-300 dark:hover:text-white">
                         Edit
                     </a>
 
@@ -170,7 +171,7 @@
                           onsubmit="return confirm('Delete this question?');">
                         {% csrf_token %}
                         <button type="submit"
-                                class="text-sm font-semibold text-red-600 hover:text-red-800">
+                                class="text-sm font-semibold text-red-600 hover:text-red-800 dark:text-[#ef233c] dark:hover:text-red-400 cursor-pointer">
                             Delete
                         </button>
                     </form>
@@ -181,25 +182,25 @@
 
         {% empty %}
 
-            <div class="bg-white border border-slate-200 rounded-2xl p-10 text-center">
+            <div class="bg-white border border-slate-200 rounded-2xl p-10 text-center dark:bg-zinc-900/50 dark:backdrop-blur-md dark:border-white/10">
 
-                <h2 class="text-xl font-semibold text-slate-800">
+                <h2 class="text-xl font-semibold text-slate-800 dark:text-white">
                     No Questions Yet
                 </h2>
 
-                <p class="text-slate-500 mt-2">
+                <p class="text-slate-500 dark:text-zinc-400 mt-2">
                     Add questions manually or generate them using AI.
                 </p>
 
                 <div class="flex flex-wrap justify-center gap-3 mt-6">
 
                     <a href="{% url 'generate_questions' assessment.id %}"
-                       class="bg-teal-700 text-white px-5 py-3 rounded-xl font-semibold hover:bg-teal-800">
-                        Generate with AI
+                       class="bg-teal-700 text-white px-5 py-3 rounded-xl font-semibold hover:bg-teal-800 shiny-cta">
+                        <span class="relative z-10">Generate with AI</span>
                     </a>
 
                     <a href="{% url 'add_question' assessment.id %}"
-                       class="bg-slate-800 text-white px-5 py-3 rounded-xl font-semibold hover:bg-slate-900">
+                       class="bg-slate-800 text-white px-5 py-3 rounded-xl font-semibold hover:bg-slate-900 dark:bg-white/10 dark:border dark:border-white/15 dark:hover:bg-white/15">
                         Add Question
                     </a>
 
